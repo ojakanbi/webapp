@@ -1,0 +1,18 @@
+# Who you are. Used on the home page, in the terminal and in link previews.
+
+name = "Oyindamola “OJ” Akanbi"
+tagline = "Engineer, builder and co-founder."
+github = "https://github.com/ojakanbi"
+repo = "https://github.com/ojakanbi/webapp"
+
+about = [
+  "I’m an engineer in Vanguard’s Technology Leadership Program, with experience in platform automation, cloud infrastructure, Linux and technology operations.",
+  "I graduated from Penn State in 2025 with a degree in Information Science and Technology, and I’m a former Salesforce software engineering intern.",
+  "I also co-founded PurET, an independent streetwear brand.",
+]
+
+[skills]
+"Platform" = ["Linux", "Raspberry Pi OS", "systemd", "Platform automation"]
+"Cloud and network" = ["Cloud infrastructure", "Cloudflare Tunnel", "Pi-hole"]
+"Software" = ["Python", "Flask", "Gunicorn", "Git and GitHub"]
+"Business" = ["Entrepreneurship", "PurET"]

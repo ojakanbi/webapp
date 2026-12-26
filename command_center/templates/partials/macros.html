@@ -1,0 +1,41 @@
+{# Reusable pieces. Import with {% import "partials/macros.html" as ui %} #}
+
+{% macro status(value) %}
+<span class="status status-{{ value|lower|replace(' ', '-') }}">{{ value }}</span>
+{% endmacro %}
+
+{% macro project_rows(projects) %}
+<ul class="projects">
+  {% for p in projects %}
+  <li data-project="{{ p.slug }}">
+    <a href="{{ url_for('site.project', slug=p.slug) }}">
+      <span class="project-name">{{ p.name }}</span>
+      <span class="project-summary">{{ p.summary }}</span>
+      {{ status(p.status) }}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro article_rows(articles) %}
+<ul class="articles">
+  {% for a in articles %}
+  <li>
+    <a href="{{ url_for('site.article', slug=a.slug) }}">
+      <time datetime="{{ a.date.isoformat() }}">{{ a.date.strftime("%b %-d, %Y") }}</time>
+      <span class="article-title">{{ a.title }}{% if a.draft %} <span class="draft">Draft</span>{% endif %}</span>
+      <span class="article-summary">{{ a.summary }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro flow(steps) %}
+<ol class="flow">
+  {% for step in steps %}
+  <li><strong>{{ step.name }}</strong><span>{{ step.note }}</span></li>
+  {% endfor %}
+</ol>
+{% endmacro %}

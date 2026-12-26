@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} · OJ Command Center{% endblock %}
+{% block description %}{{ article.summary }}{% endblock %}
+{% block main %}
+<article class="page">
+  <p class="back"><a href="{{ url_for('site.journal') }}">All entries</a></p>
+  <h1 class="article-heading">{{ article.title }}</h1>
+  <p class="article-meta"><time datetime="{{ article.date.isoformat() }}">{{ article.date.strftime("%B %-d, %Y") }}</time>, {{ article.minutes }} min read{% if article.draft %} <span class="draft">Draft</span>{% endif %}</p>
+  <div class="prose">{{ article.html }}</div>
+</article>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Engineering journal · OJ Command Center{% endblock %}
+{% block description %}Notes on Linux, automation, cloud engineering and running a home lab.{% endblock %}
+{% block main %}
+<section class="page">
+  <h1>Engineering journal</h1>
+  <p class="page-lede">Notes on Linux, automation, cloud engineering and running a home lab.</p>
+  {% if articles %}{{ ui.article_rows(articles) }}
+  {% else %}<p class="empty">The first entry is being written. It follows one request from your browser to the Raspberry Pi and back.</p>{% endif %}
+</section>
+{% endblock %}

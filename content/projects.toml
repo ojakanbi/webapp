@@ -1,0 +1,102 @@
+# The project directory. To add a project, copy a [[project]] block.
+#
+#   status    "Running", "In progress" or "Planned"
+#   threads   skills shared with the journey section
+#   repo      optional https link to the code
+#   demo      optional https link to a live version
+#   image     optional diagram in command_center/static/img, with image_alt
+#   flow      optional list of steps, drawn as a diagram on the project page
+#   details   paragraphs for the project page
+
+[[project]]
+slug = "home-lab"
+name = "Raspberry Pi home lab"
+status = "Running"
+summary = "A Raspberry Pi 5 that hosts this website and everything I’m learning to operate."
+tech = ["Raspberry Pi 5", "Raspberry Pi OS", "Linux", "systemd"]
+threads = ["Linux"]
+details = [
+  "One small computer, run like a server. It boots Raspberry Pi OS, starts its services with systemd, and serves this site to the public internet.",
+  "Running the whole path myself means every layer is mine to understand: the operating system, the process manager, the application server and the network edge.",
+]
+flow = [
+  { name = "Raspberry Pi OS", note = "Boots the machine" },
+  { name = "systemd", note = "Starts the services and supervises them" },
+  { name = "Gunicorn", note = "Runs the Python application" },
+  { name = "Flask", note = "Builds each page" },
+]
+
+[[project]]
+slug = "command-center"
+name = "OJ Command Center"
+status = "Running"
+summary = "This website: a Flask application with a hand-written 3D renderer and no front-end framework."
+tech = ["Python", "Flask", "Jinja2", "JavaScript", "Gunicorn"]
+threads = ["Software", "Linux"]
+repo = "https://github.com/ojakanbi/webapp"
+demo = "https://ojakanbi.com"
+details = [
+  "Pages are rendered on the server with Flask and Jinja2. Projects and career entries live in TOML files and articles in Markdown, so publishing doesn’t mean changing code.",
+  "The circuit board, the lab diagram and the stitched cloth are drawn in the visitor’s browser with plain JavaScript and the canvas element. The Raspberry Pi only sends files.",
+]
+flow = [
+  { name = "Content files", note = "TOML and Markdown, kept in Git" },
+  { name = "Flask", note = "Reads them once, at startup" },
+  { name = "Jinja2", note = "Turns them into HTML" },
+  { name = "Your browser", note = "Draws the interactive parts" },
+]
+
+[[project]]
+slug = "cloudflare-tunnel"
+name = "Cloudflare Tunnel"
+status = "Running"
+summary = "Puts the home lab on a public domain through an outbound connection."
+tech = ["Cloudflare Tunnel", "DNS", "Linux"]
+threads = ["Cloud", "Linux"]
+details = [
+  "The tunnel connector runs on the Raspberry Pi and dials out to Cloudflare. Visitors reach Cloudflare, and their requests travel back down that open connection.",
+  "Because the connection starts from inside, the tunnel doesn’t need an open inbound port on the home network.",
+]
+flow = [
+  { name = "Visitor", note = "Asks for ojakanbi.com" },
+  { name = "Cloudflare", note = "Answers at the edge, with HTTPS" },
+  { name = "Tunnel", note = "Opened from the inside, outward" },
+  { name = "Gunicorn", note = "Reachable only from the Pi itself" },
+]
+
+[[project]]
+slug = "pi-hole"
+name = "Pi-hole"
+status = "Running"
+summary = "Network-wide ad and tracker blocking at the DNS level."
+tech = ["Pi-hole", "DNS", "Linux"]
+threads = ["Linux"]
+details = [
+  "Before a device can load an ad, it has to look up the ad server’s address. Pi-hole answers those lookups, and refuses the ones on its blocklists.",
+  "It works for any device that uses it for DNS, with nothing to install on the device itself.",
+]
+flow = [
+  { name = "A device", note = "Looks up a domain name" },
+  { name = "Pi-hole", note = "Checks it against the blocklists" },
+  { name = "Upstream DNS", note = "Answers the names that are allowed" },
+]
+
+[[project]]
+slug = "linux-automation"
+name = "Linux automation"
+status = "In progress"
+summary = "Scripts and services that take the manual steps out of running the lab."
+tech = ["Linux", "systemd", "Python"]
+threads = ["Automation", "Linux"]
+details = [
+  "A growing collection of small tools for the lab. Each one will be documented here as it’s published.",
+]
+
+[[project]]
+slug = "cloud-devops"
+name = "Cloud and DevOps projects"
+status = "Planned"
+summary = "The next rack: work that moves beyond a single machine."
+tech = []
+threads = ["Cloud", "Automation"]
+details = ["Nothing to show yet. Projects will appear here when there’s something running."]

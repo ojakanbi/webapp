@@ -1,0 +1,41 @@
+# The journey section, top to bottom. To add a step, copy an [[entry]] block.
+#
+#   lane      "career" (main trace) or "venture" (parallel trace)
+#   period    optional, for example "2025 to now"
+#   threads   skills that link this entry to projects with the same thread
+
+[[entry]]
+slug = "penn-state"
+org = "Penn State"
+role = "Information Science and Technology"
+period = "Class of 2025"
+lane = "career"
+summary = "How information, systems and the people who use them fit together."
+threads = ["Software"]
+
+[[entry]]
+slug = "salesforce"
+org = "Salesforce"
+role = "Software Engineering Intern"
+lane = "career"
+summary = "Software engineering inside a large cloud company."
+threads = ["Software"]
+
+[[entry]]
+slug = "vanguard"
+org = "Vanguard"
+role = "Technology Leadership Program"
+period = "Current"
+lane = "career"
+summary = "Platform automation, cloud infrastructure, Linux and technology operations."
+threads = ["Linux", "Cloud", "Automation"]
+
+[[entry]]
+slug = "puret"
+org = "PurET"
+role = "Co-Founder"
+lane = "venture"
+summary = "An independent streetwear brand, built alongside the engineering."
+threads = ["Entrepreneurship"]
+link = "#puret"
+link_label = "Go to PurET"

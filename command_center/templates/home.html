@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block styles %}<link rel="stylesheet" href="{{ asset('css/home.css') }}">{% endblock %}
+{% block scripts %}<script type="module" src="{{ asset('js/home.js') }}"></script>{% endblock %}
+{% block body_class %}home{% endblock %}
+
+{% set parts = [
+  ("gpio", "#journey", "Journey", "GPIO header"),
+  ("usb", "#projects", "Projects", "USB ports"),
+  ("ethernet", "#lab", "Home lab", "Ethernet port"),
+  ("soc", "#terminal", "Terminal", "Processor"),
+  ("ram", "#journal", "Journal", "Memory"),
+  ("hdmi", "#puret", "PurET", "HDMI ports"),
+  ("wifi", "#contact", "Contact", "Wi-Fi radio"),
+] %}
+
+{% block main %}
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <h1 id="hero-title">OJ Akanbi</h1>
+    <p class="hero-lede">{{ site.tagline }} This page came to you from the Raspberry Pi 5 in my home lab. Here’s a model of it.</p>
+    <p class="hero-hint">Drag to turn the board. Pick a part to go somewhere.</p>
+  </div>
+  <div class="board" id="board">
+    <canvas aria-hidden="true"></canvas>
+    <nav class="board-nav" aria-label="Parts of the board">
+      <ul>
+        {% for id, href, label, part in parts %}
+        <li><a href="{{ href }}" data-part="{{ id }}"><strong>{{ label }}</strong> <span>{{ part }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+</section>
+
+<section class="section journey" id="journey" aria-labelledby="journey-title">
+  <div class="section-head">
+    <h2 id="journey-title">Two traces, one board</h2>
+    <p>A career in engineering and a brand of my own, running side by side.</p>
+  </div>
+
+  <div class="threads" id="threads">
+    <p id="threads-label">Trace a skill through the work</p>
+    <div class="thread-buttons" role="group" aria-labelledby="threads-label">
+      {% for t in threads %}
+      <button type="button" aria-pressed="false" data-thread="{{ t.name }}"
+        data-entries="{{ t.entries|map(attribute='slug')|join(' ') }}">{{ t.name }}</button>
+      {% endfor %}
+    </div>
+    <div class="thread-result" aria-live="polite">
+      {% for t in threads %}
+      <p data-thread-result="{{ t.name }}" hidden>
+        {% if t.projects %}Projects using {{ t.name }}:
+        {% for p in t.projects %}<a href="{{ url_for('site.project', slug=p.slug) }}">{{ p.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+        {% else %}{{ t.name }} runs through {{ t.entries|map(attribute='org')|join(', ') }}.{% endif %}
+      </p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="timeline" id="timeline">
+    <svg class="timeline-trace" aria-hidden="true" focusable="false"></svg>
+    <ol>
+      {% for e in journey %}
+      <li class="entry" data-entry="{{ e.slug }}" data-lane="{{ e.lane|default('career') }}">
+        <h3>{{ e.org }}</h3>
+        <div class="entry-body">
+          <p class="entry-role">{{ e.role }}{% if e.period %} <span>{{ e.period }}</span>{% endif %}</p>
+          <p>{{ e.summary }}</p>
+          {% if e.link %}<p><a href="{{ e.link }}">{{ e.link_label }}</a></p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="projects" aria-labelledby="projects-title">
+  <div class="section-head">
+    <h2 id="projects-title">Projects</h2>
+    <p>What’s running, what’s underway and what’s next. Each one has its own page.</p>
+  </div>
+  {{ ui.project_rows(projects) }}
+</section>
+
+<section class="section lab" id="lab" aria-labelledby="lab-title">
+  <div class="section-head">
+    <h2 id="lab-title">How this page reached you</h2>
+    <p>The home lab, pulled apart. Pick a layer, or send a real request through it.</p>
+  </div>
+  <div class="lab-grid">
+    <div class="lab-stage">
+      <canvas id="lab-canvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="lab-side">
+      <ol class="layers" id="layers">
+        {% for layer in lab.layer %}
+        <li data-layer="{{ layer.id }}" data-shape="{{ layer.shape }}">
+          <h3><button type="button" aria-expanded="{{ 'true' if loop.first else 'false' }}" aria-controls="layer-{{ layer.id }}">{{ layer.name }} <span>{{ layer.role }}</span></button></h3>
+          <p id="layer-{{ layer.id }}">{{ layer.text }}</p>
+        </li>
+        {% endfor %}
+      </ol>
+      <p class="layers-note">Also in the lab, off this path</p>
+      <ul class="layers">
+        {% for item in lab.side %}
+        <li data-layer="{{ item.id }}" data-side{% if item.planned %} data-planned{% endif %}>
+          <h3><button type="button" aria-expanded="false" aria-controls="layer-{{ item.id }}">{{ item.name }} <span>{{ item.role }}</span></button></h3>
+          <p id="layer-{{ item.id }}">{{ item.text }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="lab-request">
+        <button type="button" class="button" id="send-request" data-url="{{ url_for('site.healthz') }}" hidden>Send a request</button>
+        <p id="request-result" role="status"></p>
+      </div>
+      {% if metrics_enabled %}
+      <dl class="metrics" id="metrics" data-url="{{ url_for('site.metrics') }}" hidden>
+        <div><dt>Processor</dt><dd data-metric="cpu_percent"></dd></div>
+        <div><dt>Memory</dt><dd data-metric="memory_percent"></dd></div>
+        <div><dt>Disk</dt><dd data-metric="disk_percent"></dd></div>
+        <div><dt>Uptime</dt><dd data-metric="uptime_hours"></dd></div>
+      </dl>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section terminal-section" id="terminal" aria-labelledby="terminal-title">
+  <div class="section-head">
+    <h2 id="terminal-title">Ask the machine</h2>
+    <p>A simulated shell that runs only in your browser. Tab completes, the up arrow recalls.</p>
+  </div>
+  <div class="terminal" id="term">
+    <div class="term-output" role="log" aria-label="Terminal output" tabindex="0"></div>
+    <form class="term-form" autocomplete="off">
+      <label for="term-input"><span class="visually-hidden">Command</span><span aria-hidden="true">visitor@oj:~$</span></label>
+      <span class="term-field">
+        <span class="term-ghost" aria-hidden="true"></span>
+        <input id="term-input" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="120" aria-describedby="terminal-title">
+      </span>
+    </form>
+    <noscript><p>The terminal needs JavaScript. Everything it can tell you is also on this page.</p></noscript>
+  </div>
+  <div class="term-shortcuts" role="group" aria-label="Run a command">
+    {% for c in ["help", "whoami", "about", "skills", "projects", "experience", "contact", "clear"] %}
+    <button type="button" data-command="{{ c }}">{{ c }}</button>
+    {% endfor %}
+  </div>
+  <script type="application/json" id="terminal-data">{{ terminal|tojson }}</script>
+</section>
+
+<section class="section" id="journal" aria-labelledby="journal-title">
+  <div class="section-head">
+    <h2 id="journal-title">Engineering journal</h2>
+    <p>Notes on Linux, automation, cloud engineering and running a home lab.</p>
+  </div>
+  {% if articles %}
+  {{ ui.article_rows(articles) }}
+  <p class="more"><a href="{{ url_for('site.journal') }}">All entries</a></p>
+  {% else %}
+  <p class="empty">The first entry is being written. It follows one request from your browser to the Raspberry Pi and back.</p>
+  {% endif %}
+</section>
+
+<section class="puret" id="puret" aria-labelledby="puret-title">
+  <canvas id="cloth" aria-hidden="true"></canvas>
+  <div class="puret-copy">
+    <h2 id="puret-title">The other thing I build</h2>
+    <p>PurET is an independent streetwear brand I co-founded. Same instincts as engineering, different material.</p>
+    <p class="puret-hint">Go on, pull the fabric.</p>
+  </div>
+</section>
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <div class="section-head">
+    <h2 id="contact-title">Open a connection</h2>
+  </div>
+  <dl class="contact-list">
+    <div><dt>GitHub</dt><dd><a href="{{ site.github }}" rel="me">{{ site.github|replace("https://", "") }}</a></dd></div>
+    <div><dt>LinkedIn</dt><dd>{% if linkedin_url %}<a href="{{ linkedin_url }}" rel="me">{{ linkedin_url|replace("https://", "")|replace("www.", "") }}</a>{% else %}<span class="placeholder">Not added yet</span>{% endif %}</dd></div>
+    <div><dt>Email</dt><dd>{% if contact_email %}<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% else %}<span class="placeholder">Not added yet</span>{% endif %}</dd></div>
+  </dl>
+</section>
+{% endblock %}

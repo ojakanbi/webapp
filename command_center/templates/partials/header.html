@@ -1,0 +1,20 @@
+{% set links = [
+  ("Journey", url_for("site.home") ~ "#journey"),
+  ("Projects", url_for("site.projects")),
+  ("Home lab", url_for("site.home") ~ "#lab"),
+  ("Terminal", url_for("site.home") ~ "#terminal"),
+  ("Journal", url_for("site.journal")),
+  ("PurET", url_for("site.home") ~ "#puret"),
+  ("Contact", url_for("site.home") ~ "#contact"),
+] %}
+<header class="top">
+  <a class="brand" href="{{ url_for('site.home') }}">OJ Command Center</a>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu</button>
+  <nav id="site-nav" class="site-nav" aria-label="Main">
+    <ul>
+      {% for label, href in links %}
+      <li><a href="{{ href }}"{% if request.path == href %} aria-current="page"{% endif %}>{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+</header>

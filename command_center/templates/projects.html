@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}Projects · OJ Command Center{% endblock %}
+{% block description %}Projects by OJ Akanbi: home lab, Linux, Flask and cloud engineering.{% endblock %}
+{% block main %}
+<section class="page">
+  <h1>Projects</h1>
+  <p class="page-lede">What’s running, what’s underway and what’s next.</p>
+  {{ ui.project_rows(projects) }}
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+# The home-lab diagram. The [[layer]] list is the path of a request, top to bottom.
+# `shape` picks the drawing: globe, edge, workers, routes or board.
+# This text is public. Leave out addresses, hostnames, ports and versions.
+
+[[layer]]
+id = "internet"
+name = "Internet"
+shape = "globe"
+role = "You are here"
+text = "Your browser asks for ojakanbi.com. DNS points it at Cloudflare, so the lab’s own address is never part of the conversation."
+
+[[layer]]
+id = "cloudflare"
+name = "Cloudflare"
+shape = "edge"
+role = "Edge and tunnel"
+text = "Cloudflare answers with HTTPS, then passes the request down a tunnel. The Raspberry Pi opened that tunnel from the inside, so it needs no inbound port."
+
+[[layer]]
+id = "gunicorn"
+name = "Gunicorn"
+shape = "workers"
+role = "Application server"
+text = "Gunicorn accepts the request on the Pi and hands it to a worker process. systemd starts it at boot and keeps it running."
+
+[[layer]]
+id = "flask"
+name = "Flask"
+shape = "routes"
+role = "Application"
+text = "Flask matches the address to a Python function and renders the page. No visitor input is ever run on the server."
+
+[[layer]]
+id = "pi"
+name = "Raspberry Pi 5"
+shape = "board"
+role = "Hardware"
+text = "All of the software from the tunnel down runs on this one board, on Raspberry Pi OS. The answer goes back the way it came."
+
+# Parts of the lab that aren't on the path of a web request.
+[[side]]
+id = "pihole"
+name = "Pi-hole"
+role = "Home network"
+text = "Answers DNS lookups for the home network and blocks known ad and tracker domains. It isn’t on this website’s path."
+planned = false
+
+[[side]]
+id = "next"
+name = "Open slot"
+role = "Planned"
+text = "Reserved for cloud and DevOps projects. The diagram grows when the lab does."
+planned = true

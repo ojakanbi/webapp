@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui %}
+{% block title %}{{ project.name }} · OJ Command Center{% endblock %}
+{% block description %}{{ project.summary }}{% endblock %}
+{% block main %}
+<article class="page">
+  <p class="back"><a href="{{ url_for('site.projects') }}">All projects</a></p>
+  <h1>{{ project.name }}</h1>
+  <p class="page-lede">{{ project.summary }}</p>
+
+  <div class="page-grid">
+    <div class="prose">
+      {% for paragraph in project.details %}<p>{{ paragraph }}</p>{% endfor %}
+    </div>
+    <dl class="facts">
+      <div><dt>Status</dt><dd>{{ ui.status(project.status) }}</dd></div>
+      {% if project.tech %}<div><dt>Built with</dt><dd>{{ project.tech|join(", ") }}</dd></div>{% endif %}
+      {% if project.repo %}<div><dt>Code</dt><dd><a href="{{ project.repo }}">View on GitHub</a></dd></div>{% endif %}
+      {% if project.demo %}<div><dt>Live</dt><dd><a href="{{ project.demo }}">{{ project.demo|replace("https://", "") }}</a></dd></div>{% endif %}
+    </dl>
+  </div>
+
+  {% if project.image or project.flow %}
+  <section class="diagram" aria-labelledby="how">
+    <h2 id="how">How it fits together</h2>
+    {% if project.image %}<img src="{{ asset('img/' ~ project.image) }}" alt="{{ project.image_alt }}" loading="lazy">{% endif %}
+    {% if project.flow %}{{ ui.flow(project.flow) }}{% endif %}
+  </section>
+  {% endif %}
+
+  <p class="following">Next: <a href="{{ url_for('site.project', slug=following.slug) }}">{{ following.name }}</a></p>
+</article>
+{% endblock %}
