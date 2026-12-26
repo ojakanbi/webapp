@@ -62,3 +62,13 @@ Metrics come from Linux's `/proc`, so they are unavailable on a Mac.
 - The link-preview image is `command_center/static/img/preview.png`, 1200 × 630.
 
 How it works, and why: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Nightframe
+
+A separate prototype at `/nightframe`, in the [nightframe](nightframe) folder. It needs its database created once, and after each update:
+
+```bash
+venv/bin/flask --app app nightframe init-db
+```
+
+Architecture, Pi deployment and next steps: [docs/NIGHTFRAME.md](docs/NIGHTFRAME.md).

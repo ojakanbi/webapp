@@ -1,0 +1,63 @@
+{% extends "nightframe/base.html" %}
+{% import "nightframe/macros.html" as ui %}
+{% block title %}Nightframe: see your night before it happens{% endblock %}
+{% block scripts %}<script type="module" src="{{ nf_asset('js/discover.js') }}"></script>{% endblock %}
+{% block body_class %}page-discover{% endblock %}
+{% block main %}
+<form class="finder" id="finder" method="get" action="{{ url_for('nightframe.discover') }}">
+  <h1>See your night before it happens</h1>
+  <fieldset class="nights">
+    <legend>Philadelphia, choose a night</legend>
+    <div class="scroller">
+      {% for n in nights %}
+      <label class="night"><input type="radio" name="night" value="{{ n.isoformat() }}"{% if n == night %} checked{% endif %}><span>{{ n.strftime("%a") }} <strong>{{ n.day }}</strong> {{ n.strftime("%b") }}</span></label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="filters">
+    <label>Music <select name="genre"><option value="">Any</option>{% for g in genres %}<option{% if g == genre %} selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
+    <label>Atmosphere <select name="mood"><option value="">Any</option>{% for m in moods %}<option{% if m == mood %} selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
+    <label>Per person <select name="price"><option value="">Any</option>{% for key, band in bands.items() %}<option value="{{ key }}"{% if key == price %} selected{% endif %}>{{ band[0] }}</option>{% endfor %}</select></label>
+    <button class="button quiet" type="submit" data-nojs>Show</button>
+  </div>
+</form>
+
+<section class="lineup" id="lineup" aria-label="Venues open on {{ night.strftime('%A, %B') }} {{ night.day }}" aria-live="polite">
+  {% if cards %}
+  <ol>
+    {% for c in cards %}
+    <li data-venue="{{ c.venue.slug }}"{% if loop.first %} class="is-active"{% endif %}>
+      <a href="{{ url_for('nightframe.venue', slug=c.venue.slug, night=night.isoformat()) }}">
+        <img src="{{ nf_still(c.venue.slug) }}" alt="" width="1600" height="1000"{% if not loop.first %} loading="lazy"{% endif %}>
+        <span class="lineup-text">
+          <span class="lineup-name">{{ c.venue.name }}</span>
+          <span class="lineup-event">{{ c.event.title }}: <span>{{ c.event.genres|join(", ") }}</span></span>
+          <span class="lineup-meta">{{ c.venue.area }}. {% if c.each %}Tables from {{ money(c.each) }} each{% else %}Tables full{% endif %}{% if c.venue.room %}. <b>Walk inside in 3D</b>{% endif %}</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <div class="empty"><p>No venue fits all of that on {{ night.strftime("%A") }}.</p><p><a href="{{ url_for('nightframe.discover', night=night.isoformat()) }}">Clear the filters</a></p></div>
+  {% endif %}
+</section>
+
+<section class="seats" aria-labelledby="seats-title" data-venue="parallax">
+  <div class="seats-head">
+    <h2 id="seats-title">One room, three seats</h2>
+    <p>A table is a place to sit for five hours, so you should know what it looks at. These are the views from three tables at Parallax.</p>
+  </div>
+  <ul>
+    {% for id, name in [("S2", "Beside the DJ"), ("W3", "On the terrace"), ("E4", "Near the bar")] %}
+    <li><a href="{{ url_for('nightframe.venue', slug='parallax', table_id=id) }}"><img src="{{ nf_still('parallax', id) }}" alt="The view from table {{ id }}" loading="lazy" width="1200" height="750"><span><strong>{{ name }}</strong> Table {{ id }}</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="nudge">
+  <h2>Six people, one group chat, no plan?</h2>
+  <p>Tell Match what you like and see how each venue scores. Then put your favourites to a vote.</p>
+  <p><a class="button" href="{{ url_for('nightframe.match') }}">Find a match</a></p>
+</section>
+{% endblock %}

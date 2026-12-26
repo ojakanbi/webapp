@@ -1,0 +1,46 @@
+{% extends "nightframe/base.html" %}
+{% import "nightframe/macros.html" as ui %}
+{% block title %}Match · Nightframe{% endblock %}
+{% block main %}
+<div class="page match">
+  <header class="page-head"><h1>Match</h1><p>Five questions, plain rules. You’ll see every point and why it was given.</p></header>
+  <form method="get" class="match-form">
+    <label class="field">Night <select name="night">{% for n in nights %}<option value="{{ n.isoformat() }}"{% if n == night %} selected{% endif %}>{{ n.strftime("%A, %b") }} {{ n.day }}</option>{% endfor %}</select></label>
+    <div class="field"><span>Group</span>{{ ui.stepper("party", party, 1, MAX_PARTY, "People in your group") }}</div>
+    <label class="field">Budget each <span class="dollar"><input type="number" name="budget" value="{{ budget }}" min="20" max="1000" step="5" inputmode="numeric"></span></label>
+    <fieldset><legend>Music</legend>{% for g in genres %}{{ ui.choice("genre", g, g, g in chosen, "checkbox") }}{% endfor %}</fieldset>
+    <fieldset><legend>Atmosphere</legend>{{ ui.choice("mood", "", "Any", not mood) }}{% for m in moods %}{{ ui.choice("mood", m, m, m == mood) }}{% endfor %}</fieldset>
+    <button class="button" type="submit">Show matches</button>
+  </form>
+
+  {% if asked %}
+  <section aria-labelledby="results-title">
+    <h2 id="results-title">{% if results %}{{ night.strftime("%A, %B") }} {{ night.day }}, for {{ party }}{% else %}Nothing fits a group of {{ party }} that night{% endif %}</h2>
+    <ol class="results">
+      {% for r in results %}
+      {% set pick = r.venue.slug ~ "." ~ r.table.id ~ "." ~ night.isoformat() %}
+      <li data-venue="{{ r.venue.slug }}">
+        <img src="{{ nf_still(r.venue.slug, r.table.id) }}" alt="" width="1200" height="750" loading="lazy">
+        <div>
+          <h3>{{ r.venue.name }}</h3>
+          <p>{{ r.event.title }}. Best table for you: {{ r.table.name }}, {{ money(r.each) }} each.</p>
+          <dl class="points">
+            {% for label, got, most, why in r.reasons %}
+            <div><dt>{{ label }}</dt><dd><svg viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="4"/><rect class="got" width="{{ 100 * got / most }}" height="4"/></svg><b>{{ got }} of {{ most }}</b> <span>{{ why }}</span></dd></div>
+            {% endfor %}
+          </dl>
+          <p class="actions"><a class="button" href="{{ url_for('nightframe.venue', slug=r.venue.slug, table_id=r.table.id, night=night.isoformat(), party=party) }}">See the table</a>
+          <button type="button" class="button quiet" data-pick="{{ pick }}">Add to compare</button></p>
+        </div>
+        <p class="score"><strong>{{ r.total }}</strong> of 100</p>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if skipped %}<p class="fine">Not scored: {% for s in skipped %}{{ s.venue.name }} ({{ s.why|lower }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+  </section>
+  {% endif %}
+  <details class="rules"><summary>How the score works</summary>
+    <p>Each venue can earn {{ weights.music }} points for music you picked, {{ weights.budget }} for staying within your budget, {{ weights.mood }} for the atmosphere and {{ weights.fit }} for a table close to your group’s size. A table that’s too small is never suggested. No AI is involved, and venues can’t pay for points.</p>
+  </details>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "nightframe/base.html" %}
+{% block title %}My plans · Nightframe{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<div class="page">
+  <header class="page-head"><h1>My plans</h1><p>Saved to this browser. There’s no account to sign in to.</p></header>
+  <h2>Crew plans</h2>
+  {% if crews %}<ul class="plain-list">{% for c in crews %}<li><a href="{{ url_for('nightframe.crew', token=c.token) }}">{{ c.title }}</a> <span>{{ c.people }} {{ "person" if c.people == 1 else "people" }}</span></li>{% endfor %}</ul>
+  {% else %}<p class="empty">No plans yet. <a href="{{ url_for('nightframe.compare') }}">Compare a few tables</a> to start one.</p>{% endif %}
+  <h2>Simulated reservations</h2>
+  {% if reservations %}<ul class="plain-list">{% for r in reservations %}<li><a href="{{ url_for('nightframe.reservation', token=r.token) }}">{{ venues[r.venue].name }}</a> <span>{{ venues[r.venue].tables[r.table_id].name }}, {{ r.night }}</span></li>{% endfor %}</ul>
+  {% else %}<p class="empty">Nothing reserved. <a href="{{ url_for('nightframe.discover') }}">Find a table</a>.</p>{% endif %}
+</div>
+{% endblock %}

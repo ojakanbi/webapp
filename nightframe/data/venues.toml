@@ -1,0 +1,382 @@
+# Fictional venues for the Nightframe demonstration.
+#
+# Positions are in metres on the venue's floor plan, from its centre: x to the
+# right, y towards the bottom. A table's `minimum` is a Friday price in dollars;
+# other days are scaled in catalog.py. Set `room = true` only for a venue that has
+# a 3D room in static/js/room/. `light` tints the interface for that venue.
+#
+# Event `show` picks the lighting program the 3D room opens with: house, live, lounge.
+
+[[venue]]
+slug = "parallax"
+name = "Parallax"
+area = "Fishtown"
+room = true
+light = "#ff6a3d"
+summary = "A main room built around a wall of moving light. It looks different from every seat."
+moods = ["High energy", "Immersive"]
+plan = { w = 28, h = 22, shapes = [
+  { kind = "booth", label = "DJ", x = -3.2, y = -10.6, w = 6.4, h = 3.0 },
+  { kind = "dance", label = "Dance floor", x = -6, y = -6.4, w = 12, h = 10.4 },
+  { kind = "terrace", label = "", x = -14, y = -7, w = 6.8, h = 13 },
+  { kind = "terrace", label = "", x = 7.2, y = -7, w = 6.8, h = 13 },
+  { kind = "seats", label = "Walk-in seating", x = -6, y = 5.2, w = 12, h = 2.2 },
+  { kind = "bar", label = "Bar", x = -6, y = 8.4, w = 12, h = 1.4 },
+] }
+
+[[venue.event]]
+title = "Long Exposure"
+days = ["fri"]
+genres = ["House", "Techno"]
+entry = 25
+show = "house"
+[[venue.event]]
+title = "Double Vision"
+days = ["fri", "sat"]
+genres = ["House", "Disco"]
+entry = 30
+show = "house"
+[[venue.event]]
+title = "In Person"
+days = ["sat"]
+genres = ["Hip-hop", "R&B"]
+entry = 35
+show = "live"
+[[venue.event]]
+title = "Low Light"
+days = ["thu", "sun"]
+genres = ["R&B", "Afrobeats"]
+entry = 15
+show = "lounge"
+
+[[venue.table]]
+id = "S1"
+name = "Stage left"
+x = -5.4
+y = -8.7
+capacity = 12
+minimum = 2400
+note = "Beside the DJ, on the stage platform."
+[[venue.table]]
+id = "S2"
+name = "Stage right"
+x = 5.4
+y = -8.7
+capacity = 12
+minimum = 2400
+note = "Beside the DJ, on the stage platform."
+[[venue.table]]
+id = "W1"
+name = "West terrace 1"
+x = -9.9
+y = -5.2
+capacity = 8
+minimum = 1300
+note = "Closest terrace booth to the light wall."
+[[venue.table]]
+id = "W2"
+name = "West terrace 2"
+x = -9.9
+y = -1.9
+capacity = 8
+minimum = 1100
+note = "Side on to the dance floor."
+[[venue.table]]
+id = "W3"
+name = "West terrace 3"
+x = -9.9
+y = 1.4
+capacity = 8
+minimum = 850
+note = "The widest view of the room."
+[[venue.table]]
+id = "W4"
+name = "West terrace 4"
+x = -9.9
+y = 4.7
+capacity = 6
+minimum = 550
+note = "Furthest from the speakers, nearest the bar."
+[[venue.table]]
+id = "E1"
+name = "East terrace 1"
+x = 9.9
+y = -5.2
+capacity = 8
+minimum = 1300
+note = "Closest terrace booth to the light wall."
+[[venue.table]]
+id = "E2"
+name = "East terrace 2"
+x = 9.9
+y = -1.9
+capacity = 8
+minimum = 1100
+note = "Side on to the dance floor."
+[[venue.table]]
+id = "E3"
+name = "East terrace 3"
+x = 9.9
+y = 1.4
+capacity = 8
+minimum = 850
+note = "The widest view of the room."
+[[venue.table]]
+id = "E4"
+name = "East terrace 4"
+x = 9.9
+y = 4.7
+capacity = 6
+minimum = 550
+note = "Furthest from the speakers, nearest the bar."
+
+[[venue]]
+slug = "ninth-hour"
+name = "Ninth Hour"
+area = "Callowhill"
+light = "#8fb7ff"
+summary = "An open roof with a shallow pool, low sofas and the skyline behind the decks."
+moods = ["Open air", "High energy"]
+plan = { w = 24, h = 16, shapes = [
+  { kind = "booth", label = "DJ", x = -2, y = -7.4, w = 4, h = 2 },
+  { kind = "dance", label = "Dance floor", x = -4, y = -4.6, w = 8, h = 5 },
+  { kind = "water", label = "Pool", x = -4, y = 2, w = 8, h = 3 },
+  { kind = "bar", label = "Bar", x = -5, y = 6.4, w = 10, h = 1.2 },
+] }
+[[venue.event]]
+title = "Golden Hour, Late"
+days = ["fri", "sat"]
+genres = ["Afrobeats", "Amapiano"]
+entry = 20
+[[venue.event]]
+title = "Skyline Sunday"
+days = ["sun"]
+genres = ["House", "Amapiano"]
+entry = 10
+[[venue.table]]
+id = "R1"
+name = "Skyline sofa 1"
+x = -8.5
+y = -4.5
+capacity = 8
+minimum = 900
+note = "At the parapet, facing the skyline."
+[[venue.table]]
+id = "R2"
+name = "Skyline sofa 2"
+x = 8.5
+y = -4.5
+capacity = 8
+minimum = 900
+note = "At the parapet, facing the skyline."
+[[venue.table]]
+id = "P1"
+name = "Poolside 1"
+x = -8.5
+y = 2.5
+capacity = 6
+minimum = 600
+note = "On the edge of the water."
+[[venue.table]]
+id = "P2"
+name = "Poolside 2"
+x = 8.5
+y = 2.5
+capacity = 6
+minimum = 600
+note = "On the edge of the water."
+
+[[venue]]
+slug = "slow-needle"
+name = "Slow Needle"
+area = "Point Breeze"
+light = "#f0b26a"
+summary = "A listening bar. Two turntables, a wall of records and a volume you can talk over."
+moods = ["Intimate", "Conversation"]
+plan = { w = 14, h = 12, shapes = [
+  { kind = "booth", label = "Turntables", x = -2.5, y = -5.4, w = 5, h = 1.4 },
+  { kind = "bar", label = "Bar", x = 5, y = -3, w = 1.4, h = 7 },
+] }
+[[venue.event]]
+title = "Side B"
+days = ["wed", "thu", "sun"]
+genres = ["Jazz", "Soul"]
+entry = 0
+[[venue.event]]
+title = "45s Only"
+days = ["fri", "sat"]
+genres = ["Soul", "Disco"]
+entry = 10
+[[venue.table]]
+id = "L1"
+name = "Front row"
+x = -1.2
+y = -1.6
+capacity = 4
+minimum = 220
+note = "Directly in front of the speakers."
+[[venue.table]]
+id = "L2"
+name = "Alcove"
+x = -5.2
+y = -0.6
+capacity = 5
+minimum = 260
+note = "A curved bench under the record shelves."
+[[venue.table]]
+id = "L3"
+name = "Back corner"
+x = -4.6
+y = 4
+capacity = 6
+minimum = 240
+note = "The quietest seats in the room."
+
+[[venue]]
+slug = "kiln"
+name = "Kiln No. 4"
+area = "Port Richmond"
+light = "#ff4b3a"
+summary = "A brick firing hall with one light, one sound system and no phones on the floor."
+moods = ["High energy", "Underground"]
+plan = { w = 18, h = 26, shapes = [
+  { kind = "booth", label = "DJ", x = -2, y = -11.6, w = 4, h = 2 },
+  { kind = "dance", label = "Dance floor", x = -6, y = -9, w = 12, h = 15 },
+  { kind = "bar", label = "Bar", x = -5, y = 10.8, w = 10, h = 1.2 },
+] }
+[[venue.event]]
+title = "Cone 10"
+days = ["fri", "sat"]
+genres = ["Techno"]
+entry = 25
+[[venue.event]]
+title = "Slow Cooling"
+days = ["sat"]
+genres = ["Techno", "House"]
+entry = 20
+[[venue.table]]
+id = "K1"
+name = "Gantry left"
+x = -7.6
+y = -4
+capacity = 8
+minimum = 700
+note = "On the steel gantry, above the floor."
+[[venue.table]]
+id = "K2"
+name = "Gantry right"
+x = 7.6
+y = -4
+capacity = 8
+minimum = 700
+note = "On the steel gantry, above the floor."
+[[venue.table]]
+id = "K3"
+name = "Loading bay"
+x = 0
+y = 8.4
+capacity = 10
+minimum = 500
+note = "At the back, by the bar."
+
+[[venue]]
+slug = "tin-orchard"
+name = "Tin Orchard"
+area = "South Philadelphia"
+light = "#ffd08a"
+summary = "A courtyard of string lights and potted citrus, with a dance floor under a tin roof."
+moods = ["Open air", "Social"]
+plan = { w = 22, h = 18, shapes = [
+  { kind = "booth", label = "DJ", x = -2, y = -8.4, w = 4, h = 1.8 },
+  { kind = "dance", label = "Dance floor", x = -4.5, y = -6, w = 9, h = 7 },
+  { kind = "bar", label = "Bar", x = -10.4, y = -4, w = 1.4, h = 8 },
+] }
+[[venue.event]]
+title = "Patio Fuerte"
+days = ["thu", "fri", "sat"]
+genres = ["Latin", "Reggaeton"]
+entry = 15
+[[venue.event]]
+title = "Long Table"
+days = ["sun"]
+genres = ["Latin", "Disco"]
+entry = 5
+[[venue.table]]
+id = "T1"
+name = "Lemon tree"
+x = 7.4
+y = -4.4
+capacity = 6
+minimum = 380
+note = "Under the largest tree, beside the floor."
+[[venue.table]]
+id = "T2"
+name = "Long table"
+x = 0
+y = 4.6
+capacity = 14
+minimum = 750
+note = "One table for the whole group."
+[[venue.table]]
+id = "T3"
+name = "Garden wall"
+x = 7.4
+y = 3.6
+capacity = 8
+minimum = 420
+note = "Against the wall, away from the speakers."
+
+[[venue]]
+slug = "ledger-room"
+name = "Ledger Room"
+area = "Old City"
+light = "#7fd0b0"
+summary = "A former bank hall. Marble columns, green velvet and a table inside the vault."
+moods = ["Intimate", "Dressed up"]
+plan = { w = 20, h = 16, shapes = [
+  { kind = "booth", label = "DJ", x = -1.8, y = -7.4, w = 3.6, h = 1.8 },
+  { kind = "dance", label = "Dance floor", x = -3.5, y = -4.8, w = 7, h = 5 },
+  { kind = "bar", label = "Bar", x = -4.5, y = 6.2, w = 9, h = 1.2 },
+] }
+[[venue.event]]
+title = "Closing Balance"
+days = ["fri", "sat"]
+genres = ["R&B", "Hip-hop"]
+entry = 30
+[[venue.event]]
+title = "Private Banking"
+days = ["thu"]
+genres = ["Soul", "R&B"]
+entry = 15
+[[venue.table]]
+id = "V1"
+name = "The vault"
+x = 7.4
+y = -4.6
+capacity = 10
+minimum = 1800
+note = "Behind the old vault door."
+[[venue.table]]
+id = "C1"
+name = "Column 1"
+x = -7
+y = -2.6
+capacity = 6
+minimum = 800
+note = "A velvet booth between two columns."
+[[venue.table]]
+id = "C2"
+name = "Column 2"
+x = -7
+y = 2.6
+capacity = 6
+minimum = 700
+note = "A velvet booth between two columns."
+[[venue.table]]
+id = "C3"
+name = "Teller window"
+x = 7
+y = 2.6
+capacity = 4
+minimum = 450
+note = "A small table at the old teller window."

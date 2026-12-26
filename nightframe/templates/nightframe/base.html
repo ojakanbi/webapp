@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Nightframe{% endblock %}</title>
+  <meta name="description" content="{% block description %}Walk through a venue, sit at the table and split the cost with friends before you go out. A prototype with fictional venues.{% endblock %}">
+  <meta name="theme-color" content="#0d0d0e">
+  {% block robots %}{% endblock %}
+  <meta property="og:site_name" content="Nightframe">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.description() }}">
+  <meta property="og:image" content="{{ config.get('SITE_URL', '') }}{% block image %}{{ nf_still('parallax') }}{% endblock %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{{ nf_asset('img/icon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ nf_asset('fonts/sofia-condensed.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ nf_asset('css/nightframe.css') }}">
+  <link rel="stylesheet" href="{{ url_for('nightframe.venue_colours') }}">
+  <script type="module" src="{{ nf_asset('js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" {% block body_attrs %}{% endblock %}>
+  <a class="skip" href="#main">Skip to content</a>
+  <p class="notice"><strong>Prototype.</strong> Venues, events and prices are fictional. Nothing here books a real table.</p>
+  <header class="top">
+    <a class="brand" href="{{ url_for('nightframe.discover') }}">Nightframe</a>
+    <nav aria-label="Main">
+      {% for label, end in [("Discover", "discover"), ("Match", "match"), ("Compare", "compare"), ("My plans", "my_plans"), ("For venues", "owner")] %}
+      <a href="{{ url_for('nightframe.' ~ end) }}"{% if request.endpoint == 'nightframe.' ~ end %} aria-current="page"{% endif %}{% if end == 'compare' %} data-compare{% endif %}>{{ label }}{% if end == 'compare' %} <span data-count hidden></span>{% endif %}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  <main id="main" tabindex="-1">{% block main %}{% endblock %}</main>
+  {% block footer %}
+  <footer class="foot">
+    <p>Nightframe is a product prototype. Every venue, event, price and sample booking is made up, and set in Philadelphia for the demo.</p>
+    <p>No payments are taken. Simulated reservations clear after two days, and group plans after 30 days without activity.</p>
+  </footer>
+  {% endblock %}
+  <p class="toast" role="status" aria-live="polite"></p>
+</body>
+</html>

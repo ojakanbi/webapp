@@ -1,0 +1,33 @@
+{% extends "nightframe/base.html" %}
+{% import "nightframe/macros.html" as ui %}
+{% block title %}{{ crew.title }} · Nightframe{% endblock %}
+{% block description %}Vote on where we’re going. No account needed.{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block scripts %}<script type="module" src="{{ nf_asset('js/crew.js') }}"></script>{% endblock %}
+{% block main %}
+<div class="page crew" id="crew" data-api="{{ url_for('nightframe.api_crew', token=token) }}" data-venues="{{ url_for('nightframe.discover') }}venues/" data-reservations="{{ url_for('nightframe.discover') }}reservations/">
+  <header class="page-head"><h1>{{ crew.title }}</h1>
+    <p id="who"></p>
+    <p class="actions"><button type="button" class="button quiet" id="invite">Copy invite link</button></p>
+  </header>
+  <form class="join" id="join" hidden>
+    <h2>Join the vote</h2>
+    <label class="field">Your name <input name="name" maxlength="40" autocomplete="given-name" required></label>
+    <label class="field">Most you’d spend <span class="dollar"><input name="budget" type="number" min="0" max="5000" step="5" inputmode="numeric" placeholder="Optional"></span></label>
+    <button class="button" type="submit">Join</button>
+    <p class="fine">Your budget stays private. The crew only sees how many budgets each option fits.</p>
+    <p class="problem" role="alert"></p>
+  </form>
+  <p class="verdict" id="verdict" aria-live="polite"></p>
+  <div class="turnout" id="turnout" hidden>
+    <label for="going">If <output id="going-count"></output> of us go</label>
+    <input type="range" id="going" min="1" max="{{ MAX_PARTY }}">
+    <button type="button" class="button quiet" id="set-size" hidden>Set as group size</button>
+  </div>
+  <ol class="options" id="options"></ol>
+  <p class="empty" id="no-options" hidden>No tables to vote on yet. <a href="{{ url_for('nightframe.discover') }}">Find one</a>, then choose “Add to compare”.</p>
+  <p id="add-mine" hidden><button type="button" class="button quiet">Add tables from my compare list</button></p>
+  <noscript><p>Voting needs JavaScript turned on.</p></noscript>
+</div>
+<script type="application/json" id="crew-data">{{ state|tojson }}</script>
+{% endblock %}

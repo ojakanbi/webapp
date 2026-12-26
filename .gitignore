@@ -5,3 +5,8 @@ venv/
 .env
 .pytest_cache/
 .DS_Store
+
+# Nightframe's database
+instance/
+*.sqlite3
+*.sqlite3-*

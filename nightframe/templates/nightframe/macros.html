@@ -1,0 +1,16 @@
+{% macro stepper(name, value, low, high, label) %}
+<span class="stepper" data-stepper>
+  <button type="button" data-step="-1" aria-label="Fewer people">−</button>
+  <input type="number" name="{{ name }}" value="{{ value }}" min="{{ low }}" max="{{ high }}" inputmode="numeric" aria-label="{{ label }}">
+  <button type="button" data-step="1" aria-label="More people">+</button>
+</span>
+{% endmacro %}
+
+{% macro choice(name, value, text, checked, kind="radio") %}
+<label class="choice"><input type="{{ kind }}" name="{{ name }}" value="{{ value }}"{% if checked %} checked{% endif %}><span>{{ text }}</span></label>
+{% endmacro %}
+
+{% macro sights(s) -%}
+{%- set names = [("booth", "from the DJ"), ("dance", "from the dance floor"), ("bar", "from the bar")] -%}
+{%- for key, text in names if key in s %}<li><strong>{{ s[key] }} m</strong> {{ text }}</li>{% endfor -%}
+{%- endmacro %}

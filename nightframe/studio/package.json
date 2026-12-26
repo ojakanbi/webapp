@@ -1,0 +1,19 @@
+{
+  "name": "nightframe-studio",
+  "private": true,
+  "type": "module",
+  "description": "Offline tools for Nightframe's vendor bundle and pictures. The website never uses this folder.",
+  "scripts": {
+    "vendor": "esbuild three.entry.js --bundle --format=esm --minify --legal-comments=inline --outfile=../static/vendor/three.js",
+    "trace": "esbuild still.entry.js --bundle --format=esm --alias:three=three-tracer --outfile=out/trace.js && node trace.mjs",
+    "seats": "node seats.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "puppeteer-core": "24.10.0",
+    "three": "0.188.0",
+    "three-gpu-pathtracer": "0.0.23",
+    "three-mesh-bvh": "0.7.8",
+    "three-tracer": "npm:three@0.170.0"
+  }
+}

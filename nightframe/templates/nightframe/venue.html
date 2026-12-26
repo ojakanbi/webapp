@@ -1,0 +1,101 @@
+{% extends "nightframe/base.html" %}
+{% import "nightframe/macros.html" as ui %}
+{% block title %}{% if table %}{{ table.name }} at {{ venue.name }}{% else %}{{ venue.name }}, {{ venue.area }}{% endif %} · Nightframe{% endblock %}
+{% block description %}{% if table %}Sit at table {{ table.id }} and see the room from your seat. {{ table.note }} Fictional venue.{% else %}{{ venue.summary }} Fictional venue.{% endif %}{% endblock %}
+{% block image %}{{ nf_still(venue.slug, table and table.id) }}{% endblock %}
+{% block scripts %}<script type="module" src="{{ nf_asset('js/venue.js') }}"></script>{% endblock %}
+{% block body_class %}page-venue{% endblock %}
+{% block body_attrs %}data-venue="{{ venue.slug }}"{% endblock %}
+{% block main %}
+<div class="venue" id="venue">
+  <section class="stage" id="stage" aria-label="{{ venue.name }}, inside">
+    <figure class="flat" id="flat">
+      <img id="still" src="{{ nf_still(venue.slug, table and table.id) }}" alt="Inside {{ venue.name }}" width="1600" height="1000">
+      <svg id="plan" aria-hidden="true"></svg>
+    </figure>
+    {% if venue.room %}
+    <div class="room" id="room" hidden>
+      <canvas id="canvas" tabindex="0" aria-label="3D model of {{ venue.name }}. Arrow keys look around or walk; plus and minus zoom. Tables are also listed beside it."></canvas>
+      <div class="markers" id="markers" aria-hidden="true"></div>
+      <p class="room-hint" id="room-hint"></p>
+    </div>
+    <p class="loading" id="loading" hidden>Opening the room</p>
+    <div class="dock" id="dock" hidden>
+      <div class="dock-row" role="group" aria-label="Where to stand">
+        <button type="button" data-mode="overview" aria-pressed="true">Whole room</button>
+        <button type="button" data-place="entrance" aria-pressed="false">Entrance</button>
+        <button type="button" data-place="floor" aria-pressed="false">Dance floor</button>
+        <button type="button" data-place="bar" aria-pressed="false">Bar</button>
+        <button type="button" data-place="booth" aria-pressed="false">DJ booth</button>
+        <button type="button" data-mode="seat" aria-pressed="false" hidden>Your seat</button>
+      </div>
+      <details class="preview" id="preview">
+        <summary>Night preview <span>Simulated</span></summary>
+        <div class="preview-body">
+          <fieldset><legend>Event</legend>{{ ui.choice("show", "house", "House night", false) }}{{ ui.choice("show", "live", "Live set", false) }}{{ ui.choice("show", "lounge", "Lounge", false) }}</fieldset>
+          <fieldset><legend>Crowd</legend>{{ ui.choice("crowd", "doors", "Doors", false) }}{{ ui.choice("crowd", "warmup", "Warm-up", false) }}{{ ui.choice("crowd", "peak", "Peak", true) }}{{ ui.choice("crowd", "late", "Last hour", false) }}</fieldset>
+          <fieldset><legend>Lights</legend>{{ ui.choice("lighting", "dim", "Dim", false) }}{{ ui.choice("lighting", "show", "Show", true) }}{{ ui.choice("lighting", "up", "House lights", false) }}</fieldset>
+          <p>These settings are illustrations. They don’t predict a real crowd, sound level or show.</p>
+        </div>
+      </details>
+      <div class="dock-side">
+        <button type="button" id="sound" aria-pressed="false">Sound off</button>
+        <button type="button" id="flip" aria-pressed="false">Floor plan</button>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="panel" id="panel" aria-label="Tables and booking">
+    <header class="panel-head">
+      <h1>{{ venue.name }}</h1>
+      <p>{{ venue.summary }}</p>
+      <label class="field">Night
+        <select id="night">{% for n, e in nights %}<option value="{{ n.isoformat() }}"{% if n == night %} selected{% endif %}>{{ n.strftime("%a, %b") }} {{ n.day }}: {{ e.title }}</option>{% endfor %}</select>
+      </label>
+      <p class="tonight" id="tonight">{{ event.genres|join(", ") }}. {% if event.entry %}Entry {{ money(event.entry) }}, included with a table.{% else %}Free entry.{% endif %}</p>
+    </header>
+
+    <div id="table-list-wrap">
+      <h2>Tables</h2>
+      <ul class="table-list" id="table-list">
+        {% for t in data.tables %}
+        <li><button type="button" data-table="{{ t.id }}"><strong>{{ t.name }}</strong><span>Seats {{ t.capacity }}</span><span>{{ money(t.minimum) if t.status == "open" else "Taken" }}</span></button></li>
+        {% endfor %}
+      </ul>
+      <p class="fine">Minimum spend for the night. Availability is sample data.</p>
+    </div>
+
+    <div id="table-detail" hidden>
+      <button type="button" class="link back" id="all-tables">All tables</button>
+      <h2 id="t-name" tabindex="-1"></h2>
+      <p id="t-note"></p>
+      <p class="problem" id="t-status" hidden></p>
+      <button type="button" class="button wide" id="sit" hidden>Sit here</button>
+      <ul class="sights" id="t-sights"></ul>
+      <div class="party"><span>Your group</span>{{ ui.stepper("party", party, 1, MAX_PARTY, "People in your group") }}</div>
+      <p class="each"><strong id="t-each"></strong> each</p>
+      <dl class="costs">
+        <div><dt>Minimum spend</dt><dd id="t-min"></dd></div>
+        <div><dt>Service, {{ (SERVICE * 100)|int }}%</dt><dd id="t-service"></dd></div>
+        <div><dt>Liquor tax, {{ (TAX * 100)|int }}%</dt><dd id="t-tax"></dd></div>
+        <div><dt>Total</dt><dd id="t-total"></dd></div>
+      </dl>
+      <p class="fine">Illustrative rates. A venue would set its own.</p>
+      <div class="actions">
+        <button type="button" class="button wide" id="open-reserve">Reserve this table</button>
+        <button type="button" class="button quiet" id="shortlist" aria-pressed="false">Add to compare</button>
+        <button type="button" class="button quiet" id="share">Copy link</button>
+      </div>
+      <form id="reserve" hidden>
+        <label class="field">Name for the table <input type="text" name="name" maxlength="40" autocomplete="given-name" required></label>
+        <button type="submit" class="button wide">Make a simulated reservation</button>
+        <p class="problem" id="reserve-error" role="alert"></p>
+        <p class="fine">No payment, and no real table. A first name or nickname is enough.</p>
+      </form>
+    </div>
+  </section>
+</div>
+<script type="application/json" id="venue-data">{{ data|tojson }}</script>
+{% endblock %}
+{% block footer %}{% endblock %}

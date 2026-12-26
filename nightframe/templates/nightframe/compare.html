@@ -1,0 +1,42 @@
+{% extends "nightframe/base.html" %}
+{% import "nightframe/macros.html" as ui %}
+{% block title %}Compare · Nightframe{% endblock %}
+{% block scripts %}<script type="module" src="{{ nf_asset('js/compare.js') }}"></script>{% endblock %}
+{% block main %}
+<div class="page" id="compare">
+  <header class="page-head"><h1>Compare</h1>
+    {% if columns %}<form method="get" class="party" id="party-form">{% for c in columns %}<input type="hidden" name="pick" value="{{ c.pick }}">{% endfor %}<span>Your group</span>{{ ui.stepper("party", party, 1, MAX_PARTY, "People in your group") }}<button class="button quiet" data-nojs>Update</button></form>
+    {% else %}<p>Add tables from any venue and they’ll line up here, side by side.</p><p><a class="button" href="{{ url_for('nightframe.discover') }}">Find a table</a></p>{% endif %}
+  </header>
+  {% if columns %}
+  {% set lowest = columns|map(attribute="cost.each")|min %}
+  <div class="compare-scroll" tabindex="0" role="region" aria-label="Comparison">
+  <table class="compare">
+    <thead><tr><td></td>{% for c in columns %}<th scope="col" data-venue="{{ c.venue.slug }}">
+      <img src="{{ nf_still(c.venue.slug, c.table.id) }}" alt="{% if c.venue.room %}The view from this table{% endif %}" width="1200" height="750">
+      <a href="{{ url_for('nightframe.venue', slug=c.venue.slug, table_id=c.table.id, night=c.night.isoformat(), party=party) }}">{{ c.venue.name }}</a>
+      <span>{{ c.table.name }}</span></th>{% endfor %}</tr></thead>
+    <tbody>
+      <tr class="row-each"><th scope="row">Each person pays</th>{% for c in columns %}<td><strong>{{ money(c.cost.each) }}</strong>{% if c.cost.each == lowest and columns|length > 1 %} <span>Lowest</span>{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">Total for {{ party }}</th>{% for c in columns %}<td>{{ money(c.cost.total) }}, with a {{ money(c.cost.minimum) }} minimum</td>{% endfor %}</tr>
+      <tr><th scope="row">Night</th>{% for c in columns %}<td>{{ c.night.strftime("%a, %b") }} {{ c.night.day }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Event</th>{% for c in columns %}<td>{% if c.event %}{{ c.event.title }}<br>{{ c.event.genres|join(", ") }}{% else %}Closed{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">Atmosphere</th>{% for c in columns %}<td>{{ c.venue.moods|join(", ") }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Seats</th>{% for c in columns %}<td{% if c.table.capacity < party %} class="problem"{% endif %}>{{ c.table.capacity }}{% if c.table.capacity < party %}, too small for {{ party }}{% endif %}</td>{% endfor %}</tr>
+      <tr><th scope="row">Where it is</th>{% for c in columns %}<td><ul class="sights">{{ ui.sights(c.table.sights) }}</ul></td>{% endfor %}</tr>
+      <tr><th scope="row">That night</th>{% for c in columns %}<td{% if c.table.status != "open" %} class="problem"{% endif %}>{{ "Available" if c.table.status == "open" else "Not available" }}</td>{% endfor %}</tr>
+      <tr><td></td>{% for c in columns %}<td><button type="button" class="link" data-remove="{{ c.pick }}">Remove</button></td>{% endfor %}</tr>
+    </tbody>
+  </table>
+  </div>
+  <form class="start-crew" id="start-crew" data-url="{{ url_for('nightframe.api_start_crew') }}">
+    <h2>Put it to a vote</h2>
+    <p>Start a crew plan with {{ "this table" if columns|length == 1 else "these " ~ columns|length ~ " tables" }}. Send one link; everyone can vote without an account.</p>
+    <label class="field">Plan name <input name="title" maxlength="60" required placeholder="Maya’s birthday"></label>
+    <label class="field">Your name <input name="name" maxlength="40" autocomplete="given-name" required></label>
+    <button class="button" type="submit">Start the vote</button>
+    <p class="problem" role="alert"></p>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "nightframe/base.html" %}
+{% import "nightframe/macros.html" as ui %}
+{% block title %}Simulated reservation at {{ venue.name }} · Nightframe{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block scripts %}<script type="module" src="{{ nf_asset('js/reservation.js') }}"></script>{% endblock %}
+{% block body_attrs %}data-venue="{{ venue.slug }}"{% endblock %}
+{% block main %}
+<div class="page ticket" id="ticket" data-cancel="{{ url_for('nightframe.api_cancel', token=r.token) }}" data-after="{{ url_for('nightframe.my_plans') }}">
+  <img src="{{ nf_still(venue.slug, table.id) }}" alt="{% if venue.room %}The view from {{ table.name }}{% endif %}" width="1200" height="750">
+  <div class="ticket-body">
+    <p class="stamp">Simulated reservation. No real table is held.</p>
+    <h1>{{ venue.name }}</h1>
+    <dl class="costs">
+      <div><dt>Name</dt><dd>{{ r.name }}</dd></div>
+      {% if night %}<div><dt>Night</dt><dd>{{ night.strftime("%A, %B") }} {{ night.day }}</dd></div>{% endif %}
+      {% if event %}<div><dt>Event</dt><dd>{{ event.title }}</dd></div>{% endif %}
+      <div><dt>Table</dt><dd>{{ table.name }}, for {{ r.party }}</dd></div>
+      <div><dt>Estimated total</dt><dd>{{ money(cost.total) }}</dd></div>
+      <div><dt>Each</dt><dd>{{ money(cost.each) }}</dd></div>
+    </dl>
+    <p class="actions">
+      <a class="button" href="{{ url_for('nightframe.venue', slug=venue.slug, table_id=table.id, night=r.night) }}">{{ "Sit at the table" if venue.room else "See the venue" }}</a>
+      <a class="button quiet" href="{{ url_for('nightframe.owner', venue=venue.slug, night=r.night) }}">See it as the venue would</a>
+      {% if mine %}<button type="button" class="link" id="cancel">Cancel it</button>{% endif %}
+    </p>
+    <p class="fine">It clears itself after two days so the demo stays usable.</p>
+  </div>
+</div>
+{% endblock %}

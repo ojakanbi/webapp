@@ -1,0 +1,49 @@
+{% extends "nightframe/base.html" %}
+{% block title %}For venues · Nightframe{% endblock %}
+{% block description %}See demand by table before the night, change a minimum and watch the guest view update. A demonstration with sample data.{% endblock %}
+{% block scripts %}<script type="module" src="{{ nf_asset('js/owner.js') }}"></script>{% endblock %}
+{% block body_attrs %}data-venue="{{ venue.slug }}"{% endblock %}
+{% block main %}
+<div class="page owner" id="owner" data-api="{{ url_for('nightframe.api_owner') }}" data-slug="{{ venue.slug }}">
+  <header class="page-head">
+    <h1>{{ venue.name }}, from behind the desk</h1>
+    <p>A demonstration for venue owners. Sample bookings fill the floor; reservations made in this prototype appear too. Your changes are only visible to you.</p>
+    <form method="get" class="owner-pick">
+      <label class="field">Venue <select name="venue">{% for v in venues %}<option value="{{ v.slug }}"{% if v.slug == venue.slug %} selected{% endif %}>{{ v.name }}</option>{% endfor %}</select></label>
+      <label class="field">Night <select name="night">{% for n in nights %}<option value="{{ n.isoformat() }}"{% if n == night %} selected{% endif %}>{{ n.strftime("%a, %b") }} {{ n.day }}</option>{% endfor %}</select></label>
+      <button class="button quiet" data-nojs>Show</button>
+    </form>
+  </header>
+  <div class="owner-grid">
+    <section aria-labelledby="floor-title">
+      <h2 id="floor-title">{{ event.title }}</h2>
+      <p class="owner-sum"><strong>{{ money(spend) }}</strong> committed of a possible {{ money(possible) }}. {{ booked }} of {{ floor|length }} tables booked.</p>
+      <svg id="plan" class="plan" role="img" aria-label="Floor plan. The table list has the same information."></svg>
+    </section>
+    <section aria-labelledby="week-title">
+      <h2 id="week-title">Committed spend, coming nights</h2>
+      <ul class="week">{% for w in week %}<li><a href="{{ url_for('nightframe.owner', venue=venue.slug, night=w.night.isoformat()) }}"{% if w.night == night %} aria-current="true"{% endif %}><span>{{ w.night.strftime("%a") }} {{ w.night.day }}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect width="{{ 100 * w.spend / top }}" height="10"/></svg><b>{{ money(w.spend) }}</b></a></li>{% endfor %}</ul>
+    </section>
+  </div>
+  <section aria-labelledby="tables-title">
+    <h2 id="tables-title">Tables that night</h2>
+    <p>Lower a minimum on a quiet table, or close one for a private party. Then open the guest view to see the change.</p>
+    <div class="compare-scroll" tabindex="0" role="region" aria-label="Tables that night">
+    <table class="floor">
+      <thead><tr><th scope="col">Table</th><th scope="col">Booking</th><th scope="col">In crew votes</th><th scope="col">Minimum</th><th scope="col">On sale</th></tr></thead>
+      <tbody>{% for t in floor %}
+        <tr data-row="{{ t.id }}"><th scope="row">{{ t.name }} <span>Seats {{ t.capacity }}</span></th>
+          <td>{% if t.who %}{{ t.who }}{% if t.party %}, {{ t.party }} people{% endif %}{% else %}Open{% endif %}</td>
+          <td>{{ t.crews or "None" }}</td>
+          <td><span class="dollar"><input type="number" min="0" max="20000" step="10" value="{{ t.minimum }}" data-usual="{{ t.usual }}" aria-label="Minimum spend for {{ t.name }}"{% if not saving %} disabled{% endif %}></span>{% if t.minimum != t.usual %}<span class="fine">Usually {{ money(t.usual) }}</span>{% endif %}</td>
+          <td><label class="switch"><input type="checkbox"{% if t.status != "closed" %} checked{% endif %}{% if not saving %} disabled{% endif %}><span>On sale</span></label></td></tr>{% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="fine">A changed minimum applies to every night in your demo. Crew votes count plans in this prototype that include the table on this night.</p>
+    <p class="actions"><a class="button" href="{{ url_for('nightframe.venue', slug=venue.slug, night=night.isoformat()) }}">Open the guest view</a><button type="button" class="button quiet" id="reset">Undo my changes</button></p>
+    <p class="problem" id="owner-error" role="alert"></p>
+  </section>
+</div>
+<script type="application/json" id="owner-data">{{ data|tojson }}</script>
+{% endblock %}
